@@ -34,7 +34,7 @@ class ScopeTests(unittest.TestCase):
             (path / "targets.txt").write_text(targets, encoding="utf-8")
             out, err = io.StringIO(), io.StringIO()
             with redirect_stdout(out), redirect_stderr(err):
-                code = main(["--scope", path / "scope.yml", "--targets", path / "targets.txt"])
+                code = main(["--scope", str(path / "scope.yml"), "--targets", str(path / "targets.txt")])
             return code, out.getvalue(), err.getvalue()
 
     def test_exit_codes_and_comments(self):
