@@ -1,0 +1,23 @@
+name: Scopecheck tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest -v
+      - name: Check the sample report
+        run: |
+          status=0
+          python scopecheck.py --scope engagement.yml --targets targets.txt > report.txt || status=$?
+          cat report.txt
+          test "$status" -eq 1
+          grep -Eq '^192\.0\.2\.18 +IN SCOPE ' report.txt
+          grep -Eq '^192\.0\.2\.40 +EXCLUDED ' report.txt
+          grep -Eq '^198\.51\.100\.7 +NEEDS REVIEW ' report.txt
